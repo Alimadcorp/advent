@@ -59,8 +59,28 @@
         <p id="readMessage"></p>
         <p id="readName" class="note"></p>
         <img id="readPhoto" alt="" hidden>
-        <audio id="readAudio" controls crossorigin="anonymous"></audio>
-        <canvas id="canvas" width="64" height="16" hidden></canvas>
+        <audio id="readAudio" crossorigin="anonymous" hidden></audio>
+        <div id="readinAudio" hidden>
+            <div class="lmms">
+                <div style="display: flex; flex-direction: column; gap: 3px;">
+                    <span style="display: flex; flex-direction: row; gap: 3px;">
+                        <button id="playBtn" type="button"><span>▶</span></button>
+                        <button id="stopBtn" type="button"><span>■</span></button>
+                    </span>
+                    <div class="lcd" id="timeLcd">00:00</div>
+                </div>
+                <div class="fader-wrap">
+                    <input type="range" id="volSlider" min="0" max="1" step="0.01" value="0.8">
+                </div>
+                <div class="screen-wrap">
+                    <div class="screens">
+                        <canvas id="waveCanvas" width="192" height="48"></canvas>
+                        <canvas id="canvas" width="64" height="16"></canvas>
+                    </div>
+                    <input type="range" id="seekBar" min="0" max="100" step="0.1" value="0">
+                </div>
+            </div>
+        </div>
         <button id="closeButton" class="outline">close</button>
     </dialog>
 </body>

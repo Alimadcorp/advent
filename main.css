@@ -110,7 +110,7 @@ button:hover {
 
 .gift {
   position: absolute;
-  width: 30%;
+  width: 20%;
   transform: translate(-50%, -50%);
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease;
@@ -127,7 +127,7 @@ button:hover {
 }
 
 dialog {
-  width: min(400px, 92vw);
+  width: min(500px, 92vw);
   padding: 24px 20px;
   border: 2px solid #00203f;
   border-radius: 18px;
@@ -248,22 +248,195 @@ dialog::backdrop {
   margin: 8px auto 12px;
 }
 
-#readAudio {
-  width: 100%;
-  margin: 8px 0 12px;
-}
-
 input[type='file'] {
   font-family: inherit;
   font-size: 0.9rem;
 }
 
+#readinAudio {
+  margin: 10px auto 14px;
+  display: flex;
+  justify-content: center;
+}
+
+#readinAudio[hidden] {
+  display: none;
+}
+
+.lmms {
+  background: linear-gradient(180deg, #3d434a 0%, #2b3036 100%);
+  border: 1px solid #14171a;
+  border-top-color: #535b64;
+  border-radius: 4px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: monospace;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.lmms button {
+  background: linear-gradient(180deg, #4a525a 0%, #2e3338 100%);
+  color: #fff;
+  border: 1px solid #14171a;
+  border-top-color: #636d78;
+  border-radius: 3px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  font-size: 12px;
+  flex-shrink: 0;
+  transition: none;
+}
+
+.lmms button > span {
+  display: inline-block;
+  transform: translateY(-2px);
+}
+.lmms button:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.lmms button:active {
+  background: linear-gradient(180deg, #262a2e 0%, #3a4046 100%);
+}
+
+.lcd {
+  background: linear-gradient(180deg, #050708 0%, #101518 100%);
+  color: #0de03b;
+  padding: 4px 6px;
+  border: 1px solid #0c0e10;
+  border-bottom-color: #444b52;
+  border-radius: 2px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  min-width: 50px;
+  text-align: center;
+}
+
+.lbl {
+  color: #aeb6be;
+  font-size: 8px;
+  text-align: center;
+  margin-top: 2px;
+  letter-spacing: 1px;
+}
+
+.fader-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 46px;
+  flex-shrink: 0;
+}
+
+#volSlider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 44px;
+  height: 4px;
+  background: #090b0c;
+  border: 1px solid #1a1e22;
+  border-radius: 2px;
+  outline: none;
+  transform: rotate(-90deg);
+  cursor: pointer;
+}
+
+#volSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 20px;
+  background: linear-gradient(90deg, #1b1f22 0%, #2f353b 35%, #2ec4a0 48%, #2ec4a0 52%, #2f353b 65%, #1b1f22 100%);
+  border: 1px solid #0c0e10;
+  border-radius: 2px;
+  margin-top: -9px;
+  cursor: pointer;
+}
+
+#volSlider::-moz-range-thumb {
+  width: 10px;
+  height: 20px;
+  background: linear-gradient(90deg, #1b1f22 0%, #2f353b 35%, #2ec4a0 48%, #2ec4a0 52%, #2f353b 65%, #1b1f22 100%);
+  border: 1px solid #0c0e10;
+  border-radius: 2px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.screens {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  background: linear-gradient(180deg, #0a0c0e 0%, #15191d 100%);
+  padding: 4px;
+  border: 1px solid #0b0d0f;
+  border-bottom-color: #485058;
+  border-radius: 2px;
+}
+
+.screen-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#seekBar {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(90deg, #2ec4a0 0%, #2ec4a0 var(--p, 0%), #111417 var(--p, 0%), #111417 100%);
+  border: none;
+  border-radius: 0;
+  outline: none;
+  cursor: pointer;
+}
+
+#seekBar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 8px;
+  height: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+
+#seekBar::-moz-range-thumb {
+  width: 8px;
+  height: 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+#waveCanvas {
+  display: block;
+  width: 112px;
+  height: 28px;
+  background: transparent;
+}
+
 #canvas {
   display: block;
-  margin: 8px auto;
-  width: 192px;
-  height: 48px;
+  width: 112px;
+  height: 28px;
   background: transparent;
-  border: 2px solid #00203f;
   image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+button.uploading {
+  background: linear-gradient(90deg, #0de03b 0%, #0de03b var(--p, 0%), #000000 var(--p, 0%), #000000 100%);
+  color: #ffffff;
+  border-color: #000000;
+  cursor: wait;
 }

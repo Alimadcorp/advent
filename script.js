@@ -37,12 +37,23 @@ const submitButton = form.querySelector("button[type='submit']")
 
 const readPhoto = document.getElementById('readPhoto')
 const readAudio = document.getElementById('readAudio')
+const readinAudio = document.getElementById('readinAudio')
+const playBtn = document.getElementById('playBtn')
+const stopBtn = document.getElementById('stopBtn')
+const timeLcd = document.getElementById('timeLcd')
+const volSlider = document.getElementById('volSlider')
+const seekBar = document.getElementById('seekBar')
 
+const waveCanvas = document.getElementById('waveCanvas')
+const wCtx = waveCanvas.getContext('2d')
 const canvas = document.getElementById('canvas')
 const ctx = canvas.getContext('2d')
+
 let audioCtx = null
 let analyzer = null
+let waveAnalyzer = null
 let audioData = null
+let waveData = null
 let animFrameId = null
 let peaks = new Array(16).fill(0)
 
@@ -55,15 +66,39 @@ function visualize () {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)()
     const source = audioCtx.createMediaElementSource(readAudio)
+
+    waveAnalyzer = audioCtx.createAnalyser()
+    waveAnalyzer.fftSize = 256
+    waveData = new Uint8Array(waveAnalyzer.fftSize)
+
     analyzer = audioCtx.createAnalyser()
     analyzer.fftSize = 128
+    audioData = new Uint8Array(analyzer.frequencyBinCount)
+
+    source.connect(waveAnalyzer)
     source.connect(analyzer)
     analyzer.connect(audioCtx.destination)
-    audioData = new Uint8Array(analyzer.frequencyBinCount)
   }
 }
 
 function draw () {
+  waveAnalyzer.getByteTimeDomainData(waveData)
+  let max = 0
+  for (let i = 0; i < waveData.length; i++) {
+    max = Math.max(max, Math.abs(waveData[i] - 128))
+  }
+  wCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height)
+  wCtx.strokeStyle = max > 100 ? '#ff0000' : max > 60 ? '#ff7300' : '#0de03b'
+  wCtx.lineWidth = 1.5
+  wCtx.beginPath()
+  const step = waveData.length / waveCanvas.width
+  for (let x = 0; x < waveCanvas.width; x++) {
+    const y = (waveData[Math.floor(x * step)] / 255) * waveCanvas.height
+    if (x === 0) wCtx.moveTo(x, y)
+    else wCtx.lineTo(x, y)
+  }
+  wCtx.stroke()
+
   analyzer.getByteFrequencyData(audioData)
   const t = 16
   const m = Math.floor(audioData.length / t)
@@ -80,17 +115,61 @@ function draw () {
     const x = i * 4
 
     for (let y = 0; y < height; y++) {
-      ctx.fillStyle = y > 12 ? '#ff4d4d' : y > 8 ? '#b10000' : '#39ff14'
+      ctx.fillStyle = y > 12 ? '#ff4d4d' : y > 8 ? '#ff9900' : '#2ec4a0'
       ctx.fillRect(x, canvas.height - 1 - y, 3, 1)
     }
 
     if (peaks[i] > 0) {
-      ctx.fillStyle = '#000000'
+      ctx.fillStyle = '#ffffff'
       ctx.fillRect(x, canvas.height - 1 - Math.round(peaks[i]), 3, 1)
     }
   }
   animFrameId = requestAnimationFrame(draw)
 }
+
+playBtn.addEventListener('click', () => {
+  visualize()
+  if (audioCtx.state === 'suspended') audioCtx.resume()
+  if (readAudio.paused) {
+    readAudio.play()
+    playBtn.innerHTML = '<span>❚❚</span>'
+  } else {
+    readAudio.pause()
+    playBtn.innerHTML = '<span>▶</span>'
+  }
+})
+
+stopBtn.addEventListener('click', () => {
+  readAudio.pause()
+  readAudio.currentTime = 0
+  playBtn.innerHTML = '<span>▶</span>'
+})
+
+volSlider.addEventListener('input', e => {
+  readAudio.volume = e.target.value
+})
+
+readAudio.addEventListener('timeupdate', () => {
+  const s = readAudio.currentTime
+  const m = Math.floor(s / 60)
+  timeLcd.textContent = `${String(m).padStart(2, '0')}:${String(
+    Math.floor(s % 60)
+  ).padStart(2, '0')}`
+
+  if (readAudio.duration) {
+    const pct = (s / readAudio.duration) * 100
+    seekBar.value = pct
+    seekBar.style.setProperty('--p', pct + '%')
+  }
+})
+
+seekBar.addEventListener('input', e => {
+  const pct = e.target.value
+  seekBar.style.setProperty('--p', pct + '%')
+  if (readAudio.duration) {
+    readAudio.currentTime = (pct / 100) * readAudio.duration
+  }
+})
 
 readAudio.addEventListener('play', () => {
   visualize()
@@ -105,11 +184,13 @@ readAudio.addEventListener('play', () => {
 readAudio.addEventListener('pause', () => {
   cancelAnimationFrame(animFrameId)
   animFrameId = null
+  playBtn.innerHTML = '<span>▶</span>'
 })
 
 readAudio.addEventListener('ended', () => {
   cancelAnimationFrame(animFrameId)
   animFrameId = null
+  playBtn.innerHTML = '<span>▶</span>'
 })
 
 function showGift (gift) {
@@ -134,17 +215,21 @@ function showGift (gift) {
 
     peaks.fill(0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
+    wCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height)
+    timeLcd.textContent = '00:00'
+    seekBar.value = 0
+    seekBar.style.setProperty('--p', '0%')
+    playBtn.innerHTML = '<span>▶</span>'
 
     if (gift.audio) {
       readAudio.src = gift.audio
-      readAudio.hidden = false
-      canvas.style.display = 'block'
+      readAudio.volume = volSlider.value
+      readinAudio.hidden = false
     } else {
       readAudio.pause()
       readAudio.removeAttribute('src')
       readAudio.load()
-      readAudio.hidden = true
-      canvas.style.display = 'none'
+      readinAudio.hidden = true
     }
 
     readBox.showModal()
@@ -173,17 +258,34 @@ readBox.addEventListener('close', () => {
   animFrameId = null
 })
 
-async function uploadToCloudinary (file) {
-  const data = new FormData()
-  data.append('file', file)
-  data.append('upload_preset', UPLOAD_PRESET)
+function uploadToCloudinary (file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const data = new FormData()
+    data.append('file', file)
+    data.append('upload_preset', UPLOAD_PRESET)
 
-  const res = await fetch(
-    'https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/auto/upload',
-    { method: 'POST', body: data }
-  )
-  const json = await res.json()
-  return json.secure_url
+    const xhr = new XMLHttpRequest()
+    xhr.open(
+      'POST',
+      'https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/auto/upload'
+    )
+
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable && onProgress) {
+        onProgress(e.loaded / e.total)
+      }
+    }
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(JSON.parse(xhr.responseText).secure_url)
+      } else {
+        reject(new Error('Upload failed'))
+      }
+    }
+    xhr.onerror = () => reject(new Error('Network error'))
+    xhr.send(data)
+  })
 }
 
 notebook.on('child_added', function (snapshot) {
@@ -222,17 +324,41 @@ form.addEventListener('submit', async function (event) {
   event.preventDefault()
   const picture = form.querySelector("input[name='gift']:checked").value
 
+  const photoFile = photoInput.files[0]
+  const audioFile = audioInput.files[0]
+  const totalFiles = (photoFile ? 1 : 0) + (audioFile ? 1 : 0)
+
   submitButton.disabled = true
-  submitButton.textContent = 'uploading...'
+  submitButton.classList.add('uploading')
+  submitButton.style.setProperty('--p', '0%')
+
+  const updateProgress = (done, frac) => {
+    const pct = Math.round(((done + frac) / totalFiles) * 100)
+    submitButton.style.setProperty('--p', pct + '%')
+    submitButton.textContent = `uploading... ${pct}%`
+  }
 
   let photoUrl = ''
   let audioUrl = ''
+  let done = 0
 
-  if (photoInput.files[0]) {
-    photoUrl = await uploadToCloudinary(photoInput.files[0])
-  }
-  if (audioInput.files[0]) {
-    audioUrl = await uploadToCloudinary(audioInput.files[0])
+  if (totalFiles > 0) {
+    submitButton.textContent = 'uploading... 0%'
+    if (photoFile) {
+      photoUrl = await uploadToCloudinary(photoFile, f =>
+        updateProgress(done, f)
+      )
+      done++
+    }
+    if (audioFile) {
+      audioUrl = await uploadToCloudinary(audioFile, f =>
+        updateProgress(done, f)
+      )
+      done++
+    }
+  } else {
+    submitButton.style.setProperty('--p', '100%')
+    submitButton.textContent = 'uploading...'
   }
 
   notebook.push({
@@ -249,6 +375,8 @@ form.addEventListener('submit', async function (event) {
   photoInput.value = ''
   audioInput.value = ''
   submitButton.disabled = false
+  submitButton.classList.remove('uploading')
+  submitButton.style.removeProperty('--p')
   submitButton.textContent = 'submit :>'
   writeBox.close()
 })
