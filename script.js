@@ -8,6 +8,8 @@ const firebaseConfig = {
   appId: '1:895695216612:web:4c10ef6885f18453b331f1',
   measurementId: 'G-0Y5ENQ7GR6'
 }
+const CLOUD_NAME = 'doz6jlkww'
+const UPLOAD_PRESET = 'default'
 
 firebase.initializeApp(firebaseConfig)
 const notebook = firebase.database().ref('gifts')
@@ -29,6 +31,13 @@ const readGift = document.getElementById('readGift')
 const readMessage = document.getElementById('readMessage')
 const readName = document.getElementById('readName')
 const closeButton = document.getElementById('closeButton')
+const photoInput = document.getElementById('photoInput')
+const audioInput = document.getElementById('audioInput')
+const submitButton = form.querySelector("button[type='submit']")
+
+const readPhoto = document.getElementById('readPhoto')
+const readAudio = document.getElementById('readAudio')
+
 let tapX = 0
 let tapY = 0
 let giftCount = 0
@@ -36,15 +45,30 @@ let placing = false
 
 function showGift (gift) {
   const image = document.createElement('img')
-  image.src = "assets/" + gift.picture
+  image.src = 'assets/' + gift.picture
   image.className = 'gift'
   image.style.left = gift.x + '%'
   image.style.top = gift.y + '%'
 
   image.addEventListener('click', function () {
-    readGift.src = gift.picture
+    readGift.src = 'assets/' + gift.picture
     readMessage.textContent = gift.message
     readName.textContent = 'from ' + gift.name
+
+    if (gift.photo) {
+      readPhoto.src = gift.photo
+      readPhoto.hidden = false
+    } else {
+      readPhoto.hidden = true
+    }
+
+    if (gift.audio) {
+      readAudio.src = gift.audio
+      readAudio.hidden = false
+    } else {
+      readAudio.hidden = true
+    }
+
     readBox.showModal()
   })
 
@@ -53,6 +77,20 @@ function showGift (gift) {
   giftCount = giftCount + 1
   count.textContent = 'gifts: ' + giftCount
 }
+
+async function uploadToCloudinary (file) {
+  const data = new FormData()
+  data.append('file', file)
+  data.append('upload_preset', UPLOAD_PRESET)
+
+  const res = await fetch(
+    'https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/auto/upload',
+    { method: 'POST', body: data }
+  )
+  const json = await res.json()
+  return json.secure_url
+}
+
 notebook.on('child_added', function (snapshot) {
   showGift(snapshot.val())
 })
@@ -84,25 +122,47 @@ tree.addEventListener('click', function (event) {
   stopPlacing()
   writeBox.showModal()
 })
-form.addEventListener('submit', function (event) {
+
+form.addEventListener('submit', async function (event) {
   event.preventDefault()
   const picture = form.querySelector("input[name='gift']:checked").value
+
+  submitButton.disabled = true
+  submitButton.textContent = 'uploading...'
+
+  let photoUrl = ''
+  let audioUrl = ''
+
+  if (photoInput.files[0]) {
+    photoUrl = await uploadToCloudinary(photoInput.files[0])
+  }
+  if (audioInput.files[0]) {
+    audioUrl = await uploadToCloudinary(audioInput.files[0])
+  }
 
   notebook.push({
     name: nameInput.value.trim(),
     message: messageInput.value.trim(),
     picture: picture,
+    photo: photoUrl,
+    audio: audioUrl,
     x: tapX,
     y: tapY
   })
 
   messageInput.value = ''
+  photoInput.value = ''
+  audioInput.value = ''
+  submitButton.disabled = false
+  submitButton.textContent = 'submit :>'
   writeBox.close()
 })
+
 formCancel.addEventListener('click', function () {
   writeBox.close()
 })
 
 closeButton.addEventListener('click', function () {
+  readAudio.pause()
   readBox.close()
 })

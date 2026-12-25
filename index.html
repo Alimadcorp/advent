@@ -42,6 +42,12 @@
             <label for="messageInput">your message</label>
             <textarea id="messageInput" maxlength="200" rows="4" required></textarea>
 
+            <label for="photoInput">if u want, attach a photo</label>
+            <input id="photoInput" type="file" accept="image/*">
+
+            <label for="audioInput">attach an audio file (optional too)</label>
+            <input id="audioInput" type="file" accept="audio/*">
+
             <p class="note">everyone who visits this page can read your message :]</p>
 
             <button type="submit">submit :&gt;</button>
@@ -51,6 +57,8 @@
     <dialog id="readBox">
         <img id="readGift" alt="" width="80">
         <p id="readMessage"></p>
+        <img id="readPhoto" alt="" hidden>
+        <audio id="readAudio" controls hidden></audio>
         <p id="readName" class="note"></p>
         <button id="closeButton" class="outline">close</button>
     </dialog>
