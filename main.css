@@ -76,7 +76,8 @@ h2 {
 }
 
 button {
-    font-size: 1rem;
+  font-size: 1rem;
+  font-family: inherit;
   font-weight: bold;
   padding: 10px 22px;
   margin: 8px 6px;
@@ -89,9 +90,8 @@ button {
 }
 
 button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 32, 63, 0.2);
-    font-family: inherit;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 32, 63, 0.2);
 }
 
 .outline {
@@ -106,7 +106,7 @@ button:hover {
 
 .gift {
   position: absolute;
-  width: 10%;
+  width: 30%;
   transform: translate(-50%, -50%);
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease;
@@ -147,7 +147,7 @@ dialog::backdrop {
 #form > label {
   text-align: left;
   font-weight: bold;
-  font-size: 0.95rem;
+  font-size: 1.5rem;
   margin-top: 6px;
 }
 
@@ -211,13 +211,6 @@ dialog::backdrop {
   background: #f2f8fa;
   border: 2.5px solid #d4e6ec;
   border-radius: 14px;
-  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-}
-
-#picker label:hover img {
-  transform: translateY(-3px);
-  border-color: #88bfa3;
-  background: #f8fcf9;
 }
 
 #picker input:checked + img {
