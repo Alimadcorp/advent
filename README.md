@@ -1,7 +1,7 @@
 ## advent day 10
 
-a "decorate my tree" website witha  music visualizer inside
+a "decorate my tree" website with a music visualizer inside
 
-doesnt use firebase :P
+uses firebase and cloudinary
 
 deployed at [advent.alimad.co](https://advent.alimad.co)
