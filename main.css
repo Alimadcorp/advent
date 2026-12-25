@@ -75,6 +75,10 @@ h2 {
   cursor: crosshair;
 }
 
+#hangButton {
+    margin-top: 40px;
+}
+
 button {
   font-size: 1rem;
   font-family: inherit;
