@@ -13,10 +13,10 @@
 
 <body>
     <h1>send me some messages</h1>
-    <p id="count">0 yet!</p>
+    <p id="count">loading gifts...</p>
     <p id="hint" hidden>tap the tree where you want your gift!</p>
     <div id="tree">
-        <img id="treeImg" src="assets/tree.png" alt="christmas tree">
+        <img id="treeImg" src="assets/tree.png" alt="christmas tree" style="filter: saturate(0.0)">
     </div>
     <button id="hangButton">click here to add!</button>
     <button id="cancelButton" class="outline" hidden>cancel :[</button>
@@ -57,9 +57,10 @@
     <dialog id="readBox">
         <img id="readGift" alt="" width="80">
         <p id="readMessage"></p>
-        <img id="readPhoto" alt="" hidden>
-        <audio id="readAudio" controls hidden></audio>
         <p id="readName" class="note"></p>
+        <img id="readPhoto" alt="" hidden>
+        <audio id="readAudio" controls style="display: none;"></audio>
+        <canvas id="canvas" width="64" height="16" hidden></canvas>
         <button id="closeButton" class="outline">close</button>
     </dialog>
 </body>

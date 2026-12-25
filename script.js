@@ -38,6 +38,9 @@ const submitButton = form.querySelector("button[type='submit']")
 const readPhoto = document.getElementById('readPhoto')
 const readAudio = document.getElementById('readAudio')
 
+const canvas = document.getElementById('canvas')
+const ctx = canvas.getContext('2d')
+
 let tapX = 0
 let tapY = 0
 let giftCount = 0
@@ -65,7 +68,10 @@ function showGift (gift) {
     if (gift.audio) {
       readAudio.src = gift.audio
       readAudio.hidden = false
+      canvas.style.display = 'block';
+      visualize(readAudio)
     } else {
+      canvas.style.display = 'none'
       readAudio.hidden = true
     }
 
@@ -76,6 +82,7 @@ function showGift (gift) {
 
   giftCount = giftCount + 1
   count.textContent = 'gifts: ' + giftCount
+  tree.children[0].style.filter = '';
 }
 
 async function uploadToCloudinary (file) {
@@ -109,6 +116,54 @@ function stopPlacing () {
   hint.hidden = true
   hangButton.hidden = false
   cancelButton.hidden = true
+}
+
+function visualize (audio) {
+  let audioCtx, analyzer, data
+  let peaks = new Array(16).fill(0)
+
+  audio.addEventListener('play', () => {
+    if (!audioCtx) {
+      audioCtx = new AudioContext()
+      const source = audioCtx.createMediaElementSource(audio)
+      analyzer = audioCtx.createAnalyser()
+      source.connect(analyzer)
+      analyzer.connect(audioCtx.destination)
+      analyzer.fftSize = 128
+      data = new Uint8Array(analyzer.frequencyBinCount)
+      draw()
+    }
+    audioCtx.resume()
+  })
+
+  function draw () {
+    analyzer.getByteFrequencyData(data)
+    const t = 16
+    const m = Math.floor(data.length / t)
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+    for (let i = 0; i < t; i++) {
+      let acc = 0
+      for (let j = 0; j < m; j++) acc += data[i * m + j]
+      const avg = acc / m
+      const height = Math.round(avg / 16)
+
+      if (height >= peaks[i]) peaks[i] = height
+      else peaks[i] = Math.max(0, peaks[i] - 0.15)
+      const x = i * 4
+
+      for (let y = 0; y < height; y++) {
+        ctx.fillStyle = y > 12 ? '#ff4d4d' : y > 8 ? '#ffd700' : '#39ff14'
+        ctx.fillRect(x, canvas.height - 1 - y, 3, 1)
+      }
+
+      if (peaks[i] > 0) {
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(x, canvas.height - 1 - Math.round(peaks[i]), 3, 1)
+      }
+    }
+    requestAnimationFrame(draw)
+  }
 }
 
 cancelButton.addEventListener('click', stopPlacing)

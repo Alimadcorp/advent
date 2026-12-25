@@ -253,3 +253,14 @@ input[type='file'] {
   font-family: inherit;
   font-size: 0.9rem;
 }
+
+#canvas {
+  display: block;
+  margin: 8px auto;
+  width: 192px;
+  height: 48px;
+  background: #0d1b2e;
+  border: 2px solid #00203f;
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
