@@ -3,9 +3,12 @@
 }
 
 body {
-  background-color: white;
+  background-color: rgb(193, 244, 249);
   background-image: url('assets/bg.png');
-  color: #000;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: #00203f;
   text-align: center;
   font-family: 'EB Garamond', Georgia, serif;
   font-size: 18px;
@@ -16,12 +19,38 @@ body {
 }
 
 h1 {
-  color: #887700;
-  font-size: 2.5rem;
+  color: #00203f;
+  font-size: 2.6rem;
   font-weight: bold;
-  margin-bottom: 12px;
+  margin: 0 0 8px;
   letter-spacing: 1px;
-  text-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.8);
+}
+
+h2 {
+  margin: 0 0 12px;
+  color: #00203f;
+  font-size: 1.7rem;
+}
+
+#count {
+  font-weight: bold;
+  margin: 0 0 8px;
+}
+
+#hint {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.85);
+  color: #0d5c3a;
+  font-weight: bold;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px dashed #2e8b57;
+  margin: 6px auto;
+}
+
+#hint[hidden] {
+  display: none;
 }
 
 #tree {
@@ -37,7 +66,7 @@ h1 {
   max-width: 80vw;
   height: auto;
   border-radius: 12px;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 12px 24px rgba(0, 32, 63, 0.3));
 }
 
 #tree.placing {
@@ -47,22 +76,22 @@ h1 {
 }
 
 button {
-  font-family: inherit;
-  font-size: 1rem;
+    font-size: 1rem;
   font-weight: bold;
   padding: 10px 22px;
   margin: 8px 6px;
-  border: 2px solid #ffd700;
-  border-radius: 8px;
+  border: 2px solid #00203f;
+  border-radius: 10px;
   background: #ffd700;
-  color: #0d1b2e;
+  color: #00203f;
   cursor: pointer;
   transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 32, 63, 0.2);
+    font-family: inherit;
 }
 
 .outline {
@@ -72,7 +101,7 @@ button:hover {
 }
 
 .outline:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 32, 63, 0.08);
 }
 
 .gift {
@@ -81,14 +110,137 @@ button:hover {
   transform: translate(-50%, -50%);
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
 }
 
 .gift:hover {
   transform: translate(-50%, -50%) scale(1.2);
-  filter: drop-shadow(0 6px 10px rgba(255, 215, 0, 0.5));
+  filter: drop-shadow(0 6px 10px rgba(255, 215, 0, 0.6));
 }
 
 #tree.placing .gift {
   pointer-events: none;
+}
+
+dialog {
+  width: min(400px, 92vw);
+  padding: 24px 20px;
+  border: 2px solid #00203f;
+  border-radius: 18px;
+  background: #fdfefe;
+  color: #00203f;
+  box-shadow: 0 18px 40px rgba(0, 32, 63, 0.28);
+  text-align: center;
+}
+
+dialog::backdrop {
+  background: rgba(0, 32, 63, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+#form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#form > label {
+  text-align: left;
+  font-weight: bold;
+  font-size: 0.95rem;
+  margin-top: 6px;
+}
+
+#nameInput,
+#messageInput {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 10px 12px;
+  border: 2px solid #cfe3ea;
+  border-radius: 10px;
+  background: #f5fbfd;
+  color: #00203f;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+#nameInput:focus,
+#messageInput:focus {
+  border-color: #2e8b57;
+  background: #ffffff;
+}
+
+#messageInput {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.note {
+  font-size: 0.85rem;
+  color: #4f6b78;
+  font-style: italic;
+  margin: 4px 0 8px;
+}
+
+#picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 6px 0 12px;
+}
+
+#picker label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+#picker input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#picker img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 8px;
+  object-fit: contain;
+  background: #f2f8fa;
+  border: 2.5px solid #d4e6ec;
+  border-radius: 14px;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+#picker label:hover img {
+  transform: translateY(-3px);
+  border-color: #88bfa3;
+  background: #f8fcf9;
+}
+
+#picker input:checked + img {
+  border-color: #2e8b57;
+  background: #e5f5eb;
+  transform: scale(1.06);
+  box-shadow: 0 4px 12px rgba(46, 139, 87, 0.25);
+}
+
+#picker input:focus-visible + img {
+  outline: 2px solid #00203f;
+  outline-offset: 2px;
+}
+
+#readGift {
+  display: block;
+  margin: 0 auto 12px;
+  filter: drop-shadow(0 6px 10px rgba(0, 32, 63, 0.2));
+}
+
+#readMessage {
+  font-size: 1.2rem;
+  line-height: 1.5;
+  margin: 0 0 10px;
+  white-space: pre-wrap;
 }
