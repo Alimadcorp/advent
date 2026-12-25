@@ -1,12 +1,44 @@
 <!DOCTYPE html>
 <html>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>advent</title>
-        <link rel="stylesheet" href="main.css">
-        <script src="script.js" defer></script>
-    </head>
-    <body>
-    </body>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>advent</title>
+    <link rel="stylesheet" href="main.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+    <h1>send me some messages</h1>
+    <p id="count">0 yet!</p>
+    <p id="hint" hidden>tap the tree where you want your gift!</p>
+    <div id="tree">
+        <img id="treeImg" src="assets/tree.png" alt="christmas tree">
+    </div>
+    <button id="hangButton">click here to add!</button>
+    <button id="cancelButton" class="outline" hidden>cancel :[</button>
+    <dialog id="writeBox">
+        <form id="form">
+            <h2>add a message</h2>
+            <p>pick a gift:</p>
+            <div id="picker">
+                <label><input type="radio" name="gift" value="gift1.png" checked><img src="assets/gift1.png"
+                        alt="Gift 1"></label>
+                <label><input type="radio" name="gift" value="gift2.png"><img src="assets/gift2.png"
+                        alt="Gift 2"></label>
+                <label><input type="radio" name="gift" value="gift3.png"><img src="assets/gift3.png"
+                        alt="Gift 3"></label>
+                <label><input type="radio" name="gift" value="gift4.png"><img src="assets/gift4.png"
+                        alt="Gift 4"></label>
+            </div>
+            <label for="nameInput">your name</label>
+            <input id="nameInput" type="text" maxlength="30" required>
+
+            <label for="messageInput">your message</label>
+            <textarea id="messageInput" maxlength="200" rows="4" required></textarea>
+        </form>
+    </dialog>
+</body>
+
 </html>
