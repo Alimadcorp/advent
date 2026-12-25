@@ -263,8 +263,7 @@ input[type='file'] {
   margin: 8px auto;
   width: 192px;
   height: 48px;
-  background: #0d1b2e;
+  background: transparent;
   border: 2px solid #00203f;
-  border-radius: 6px;
   image-rendering: pixelated;
 }
